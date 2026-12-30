@@ -1,0 +1,44 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.grab"
+    android:versionCode="35"
+    android:versionName="5.6">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <application
+      android:name=".GrabApp"
+      android:label="Grab"
+      android:icon="@drawable/icon"
+      android:theme="@style/App"
+      android:allowBackup="true"
+      android:enableOnBackInvokedCallback="true"
+      android:usesCleartextTraffic="false">
+    <activity
+        android:name=".MainActivity"
+        android:launchMode="singleTask"
+        android:exported="true"
+        android:windowSoftInputMode="adjustResize|stateHidden"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
+      </intent-filter>
+    </activity>
+    <activity
+        android:name=".PlayerActivity"
+        android:exported="false"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"/>
+    <service
+        android:name=".DownloadKeepService"
+        android:exported="false"
+        android:foregroundServiceType="dataSync"/>
+  </application>
+</manifest>

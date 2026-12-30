@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized Grab palm & fingers reaching around a media orb -->
+    <path
+        android:fillColor="#D3E3FD"
+        android:pathData="M54,32m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,54 C37,46 42,43 45,43 C47,43 48,45 48,48 L48,53 L50,53 L50,44 C50,41 52,39 54,39 C56,39 58,41 58,44 L58,53 L60,53 L60,46 C60,43 62,41 64,41 C66,41 68,43 68,46 L68,55 C68,55 71,52 74,54 C76,55.5 76,58.5 73,61 L65,71 C62,75 58,77 52,77 L48,77 C41,77 37,71 37,63 Z"/>
+</vector>

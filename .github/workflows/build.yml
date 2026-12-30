@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install toolchain
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0" >/dev/null
+          curl -sSfL -o "$RUNNER_TEMP/kc.zip" https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip
+          unzip -q "$RUNNER_TEMP/kc.zip" -d "$RUNNER_TEMP"
+      - name: Build and verify signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Missing KEYSTORE_BASE64 secret"; exit 1; }
+          test -n "$KS_PASS" || { echo "Missing KEYSTORE_PASSWORD secret"; exit 1; }
+          export KEYSTORE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          export PATH="$BT:$PATH" R8_JAR="$BT/lib/d8.jar" KOTLIN_HOME="$RUNNER_TEMP/kotlinc"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
+          sh build.sh
+          apksigner verify --print-certs build/Grab.apk | grep -q 157ffc6fc05e5649cfbd63f6704c495d5ef24416a824c93b09da9317b2c4c82c || { echo "Unexpected signing key"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Grab-apk
+          path: build/Grab.apk
+      - name: Publish draft GitHub Release on tag push
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/Grab.apk "Grab-$GITHUB_REF_NAME.apk"
+          gh release create "$GITHUB_REF_NAME" "Grab-$GITHUB_REF_NAME.apk" --generate-notes --draft
